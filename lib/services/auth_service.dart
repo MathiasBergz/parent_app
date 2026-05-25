@@ -9,6 +9,7 @@ class AuthService {
 
   AuthService._internal();
 
+  final Map<String, Parent> _users = {};
   Parent? _currentUser;
 
   Parent? get currentUser => _currentUser;
@@ -16,25 +17,22 @@ class AuthService {
   bool get isAuthenticated => _currentUser != null && _currentUser!.isLoggedIn;
 
   Future<bool> login(String email, String password) async {
-    // Simular delay de rede
     await Future.delayed(const Duration(seconds: 2));
 
-    // Validação básica
     if (email.isEmpty || password.isEmpty) {
       return false;
     }
 
-    // Simular usuário logado
-    _currentUser = Parent(
-      id: 'parent_001',
-      name: 'João Silva',
-      email: email,
-      phone: '(11) 98765-4321',
-      password: password,
-      childrenIds: ['child_001', 'child_002'],
-      createdAt: DateTime.now(),
-    );
+    final storedUser = _users[email.toLowerCase()];
+    if (storedUser == null) {
+      return false;
+    }
 
+    if (storedUser.password != password) {
+      return false;
+    }
+
+    _currentUser = storedUser;
     return true;
   }
 
@@ -45,10 +43,8 @@ class AuthService {
     required String password,
     required String confirmPassword,
   }) async {
-    // Simular delay de rede
     await Future.delayed(const Duration(seconds: 2));
 
-    // Validações
     if (name.isEmpty || email.isEmpty || phone.isEmpty || password.isEmpty) {
       return false;
     }
@@ -57,17 +53,23 @@ class AuthService {
       return false;
     }
 
-    // Simular criação de conta
-    _currentUser = Parent(
+    final normalizedEmail = email.toLowerCase();
+    if (_users.containsKey(normalizedEmail)) {
+      return false;
+    }
+
+    final newUser = Parent(
       id: 'parent_${DateTime.now().millisecondsSinceEpoch}',
       name: name,
-      email: email,
+      email: normalizedEmail,
       phone: phone,
       password: password,
       childrenIds: [],
       createdAt: DateTime.now(),
     );
 
+    _users[normalizedEmail] = newUser;
+    _currentUser = newUser;
     return true;
   }
 
@@ -95,6 +97,7 @@ class AuthService {
       createdAt: _currentUser!.createdAt,
     );
 
+    _users[_currentUser!.email.toLowerCase()] = _currentUser!;
     return true;
   }
 }

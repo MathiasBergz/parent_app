@@ -106,8 +106,9 @@ class _SignupScreenState extends State<SignupScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
         child: Container(
-          height: MediaQuery.of(context).size.height,
+          constraints: BoxConstraints(minHeight: MediaQuery.of(context).size.height),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
